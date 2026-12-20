@@ -1,0 +1,7 @@
+state/
+*.tmp
+HANDOVER.md
+AGENTS.md
+*.log
+*.bak
+node_modules/
