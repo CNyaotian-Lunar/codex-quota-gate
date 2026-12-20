@@ -35,10 +35,8 @@ export function selectWindow(result){
  const r=result?.rateLimitsByLimitId?.codex??result?.rateLimits
  const windows=[r?.primary,r?.secondary]
  const week=windows.find(w=>w?.windowDurationMins===10080)
- if(week){
-  const account=createHash('sha256').update(String(r.accountId??result.accountId??'default')).digest('hex')
-  return {...week,account}
- }
+ const account=createHash('sha256').update(String(r?.accountId??result?.accountId??'default')).digest('hex')
+ if(week)return {...week,account}
  const short=windows.find(w=>w?.windowDurationMins>0&&w.windowDurationMins<10080&&Number.isInteger(w.resetsAt)&&w.resetsAt>Date.now()/1000&&Number.isFinite(w.usedPercent))
- if(short)return {shortReset:short.resetsAt}
+ if(short)return {account,shortReset:short.resetsAt}
 }

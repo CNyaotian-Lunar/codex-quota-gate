@@ -1,4 +1,4 @@
-# Codex Quota Gate · Windows preview
+# Codex Quota Gate · Windows preview · v1.0.1
 
 在 Codex 里按天分配剩余周额度。提醒使用量，超出预算 5 个百分点时请模型暂停，等你同意后再继续当前任务。
 Pace a weekly Codex allowance by day. At five percentage points over budget, the hook asks the model to pause until you agree to continue the current task.
@@ -8,8 +8,8 @@ Pace a weekly Codex allowance by day. At five percentage points over budget, the
 北京时间每天首次有效读数决定日预算。周剩余除以剩余自然日，含今天和重置日，零点重置不计重置日。例：剩余 60% 分 4 天，今日消耗达到 15% 时提醒并继续，达到 20% 时请求暂停。
 The first valid reading each Beijing day sets the budget. Divide remaining quota by calendar days including today and the reset date, excluding a midnight reset date. With 60% over four days, warn at 15% and request a pause at 20%.
 
-提示使用中文，由模型执行。无法强制停机，无法中断正在运行的工具。仅有短周期或读取失败时提示并放行。暂未验证所有套餐和真实模型的暂停表现。
-Prompts are in Chinese. Compliance depends on the model. Running tools are not interrupted. Short windows alone or read failures allow work to continue with a notice. Plan coverage and live pause behavior remain unverified.
+提示使用中文，由模型执行。无法强制停机，无法中断正在运行的工具。仅有短周期或读取失败时沿用当日尚未过期的提醒，无可用读数时提示并放行。暂未验证所有套餐和真实模型的暂停表现。
+Prompts are in Chinese. Compliance depends on the model. Running tools are not interrupted. On short-window-only responses or read errors, the hook reuses a valid alert from today. Without one, it reports the gap and allows work to continue. Plan coverage and live pause behavior remain unverified.
 
 ## 安装 / Setup
 
@@ -31,10 +31,21 @@ Back up ~/.codex/hooks.json. Replace both example commands with absolute paths u
 已打开的桌面会话可能不会自动加载新 Hook。请在新会话中验证，必要时等工作结束后重启 Codex。
 Existing desktop sessions may not load new hooks automatically. Check a fresh session and, if needed, restart Codex after active work finishes.
 
+## 升级 / Upgrade
+
+旧版可能在周已用回落或重置时间变化时把当天累计清零，导致漏报。建议升级。等当前工具结束，备份安装目录及 state，在原目录一起更新 hook.mjs、gate.mjs 和 quota.mjs，保留 state。新会话中核对读数。旧快照可直接读取，已丢失的累计无法自动恢复。
+Earlier builds could lose daily usage when weekly usage fell or the reset timestamp changed, delaying alerts. Update after active tools finish. Back up the install directory including state, replace hook.mjs, gate.mjs and quota.mjs together in place, keep state and check readings in a fresh session. Existing snapshots load directly. Previously lost usage cannot be reconstructed automatically.
+
 ## 数据与开销 / Data and cost
 
-插件读取事件类型，不保存消息。通过临时 Codex app-server 查额度，按需缓存 45 秒。state/baseline.json 保存当前基准、最近读数、时间和可用时的账号标识摘要。重置时间变化或已用下降会重建基准。切号和临时重置可能延迟发现。
-The hook reads the event type without saving messages. It queries a temporary Codex app-server and caches results for 45 seconds on demand. state/baseline.json stores the baseline, latest reading, times and an account digest when available. A new reset time or lower usage rebases the day. Account changes and early resets may take time to detect.
+同一天、同一账号、同一周周期按最高已用值计算消耗，周剩余显示最新读数。例如周已用从 20% 升到 28%，短暂退到 27% 再到 30%，累计仍为 10 个百分点。退款或提前重置可能暂时高估。旧重置点前一分钟若观察到疑似下周的读数，跨过原定时间并确认新周期后才采用候选基准。
+Within each day, account and weekly window, daily usage tracks the peak while weekly remaining reflects the latest reading. If weekly usage moves from 20% to 28%, dips to 27% and reaches 30%, daily usage is still ten points. Refunds or early resets may temporarily overstate usage. A possible new week in the last minute is confirmed only after the scheduled reset.
+
+通过临时 Codex app-server 取数。单账号缓存 45 秒，首次切换可能延迟识别。同日识别多个账号后每次重新读取，身份不明时沿用超支最多的有效读数。建议每个账号使用独立安装目录。
+A temporary Codex app-server reads quota. A 45-second cache can delay detection of the first account switch. Once multiple accounts are seen that day, each event queries again. Uncertain identity then uses the valid snapshot closest to or furthest over budget. Prefer separate installations per account.
+
+插件只读取事件类型，不保存聊天内容。state/baseline.json 保存基准、峰值、时间和账号摘要。state/baseline.json.audit.jsonl 记录采样、账号摘要前缀、异常与计算出的提醒等级，不代表模型已执行。按北京时间在采样时保留最近七个自然日。请勿分享 state。
+Only the event type is read from hook input. No chat content is saved. state/baseline.json stores baselines, peaks, times and account digests. state/baseline.json.audit.jsonl records samples, digest prefixes, anomalies and calculated alert levels. It cannot verify model compliance. Sampling keeps the latest seven Beijing calendar days. Keep state private.
 
 ## 测试 / Tests
 
