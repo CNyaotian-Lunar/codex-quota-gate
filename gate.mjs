@@ -162,7 +162,7 @@ export function decide(x,event){
  const hint=status+(x.stale?(x.shortOnly?'仅收到短周期读数':x.stale==='unidentified'?'未识别账号':'周额度读取失败')+'，沿用上次读数，请告知用户。':'')
  const time=Math.floor(minutes/1440)+'天'+Math.floor(minutes%1440/60)+'小时'+minutes%60+'分'
  const msg=hint+'周剩余 '+fmt(remaining)+'% · 今日已用 '+fmt(spent)+'% / 日预算 '+fmt(budget)+'% · 距重置 '+time
- if(level(x)==='pause')return inject('[额度闸 · 暂停] '+msg+'。已超预算至少 5 个百分点。暂停后用户若已明确同意继续当前任务，照常执行，不重复询问。否则停止后续操作，不再调用工具，简短告知额度并询问是否继续，结束回复等待用户。',event)
+ if(level(x)==='pause')return inject('[额度闸 · 暂停] '+msg+'。已超预算至少 5 个百分点。暂停后用户若已明确同意继续当前任务，照常执行，不重复询问。对于明显可以低成本完成的请求，自行判断是否值得暂停询问。若追加确认的成本可能高于直接完成任务的成本，直接完成。执行中发现工作量超出预期，再暂停说明。其他情况停止后续操作，不再调用工具，简短告知额度并询问是否继续，结束回复等待用户。',event)
  if(level(x)==='soft')return inject('[额度闸 · SOFT] '+msg+'。已达日预算，本任务简短提醒一次，继续工作，无需确认。',event)
  return inject('[额度] '+msg,event)
 }

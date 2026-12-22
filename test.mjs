@@ -57,6 +57,7 @@ for(const [u,expected,pattern] of [[10,0,/额度/],[20,10,/额度/],[19,10,/额�
  const x=measure(s,w(u,later),at)
  assert.equal(x.spent,expected)
  assert.match(msg(x),pattern)
+ assert.equal(msg(x).includes('若追加确认的成本可能高于直接完成任务的成本，直接完成。执行中发现工作量超出预期，再暂停说明。'),expected>=17)
  s=x.snapshot
 }
 const a=measure(s,{...w(35,later+1),account:undefined},at)

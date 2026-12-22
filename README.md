@@ -1,7 +1,7 @@
 # Codex Quota Gate · Windows preview · v1.0.1
 
-在 Codex 里按天分配剩余周额度。提醒使用量，超出预算 5 个百分点时请模型暂停，等你同意后再继续当前任务。
-Pace a weekly Codex allowance by day. At five percentage points over budget, the hook asks the model to pause until you agree to continue the current task.
+在 Codex 里按天分配剩余周额度。提醒使用量，超出预算 5 个百分点时请模型暂停，等你同意后再继续当前任务。若确认比直接完成小请求更费额度，模型可直接完成，工作量超出预期时再暂停说明。
+Pace a weekly Codex allowance by day. At five percentage points over budget, the hook asks the model to pause until you agree to continue the current task. The model may handle a small request directly if asking costs more, then pause and explain if the work grows beyond expectations.
 
 ## 行为 / Behavior
 
